@@ -1,0 +1,178 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAssetCategory(val) {
+      return val in ['COMMODITIES', 'FOREX', 'INDICES', 'CRYPTO', 'CUSTOM'];
+    }
+
+    function isValidDirection(val) {
+      return val in ['BUY', 'SELL'];
+    }
+
+    function isValidCalculationMode(val) {
+      return val in ['DIRECT_USD', 'INDIRECT_USD', 'QUOTE_CURRENCY', 'CUSTOM_MULTIPLIER', 'PRICE_MOVEMENT_ONLY'];
+    }
+
+    function isValidOutcome(val) {
+      return val in ['PROFIT', 'LOSS', 'BREAKEVEN'];
+    }
+
+    // Standalone validation blueprint for Trade documents (called on create & update)
+    function isValidTrade(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.tradeDateEpochMs is int &&
+             data.tradeDateEpochMs >= 946684800000 &&
+             data.tradeDateEpochMs <= 4102444800000 &&
+             data.assetSymbol is string &&
+             data.assetSymbol.size() >= 1 && data.assetSymbol.size() <= 24 &&
+             isValidAssetCategory(data.assetCategory) &&
+             isValidDirection(data.direction) &&
+             data.entryPrice is number && data.entryPrice > 0 &&
+             data.exitPrice is number && data.exitPrice > 0 &&
+             data.stopLoss is number && data.stopLoss > 0 &&
+             (!('takeProfit' in data) || data.takeProfit == null || (data.takeProfit is number && data.takeProfit > 0)) &&
+             data.positionSize is number && data.positionSize > 0 &&
+             data.contractMultiplier is number && data.contractMultiplier >= 0 &&
+             data.instrumentSpec is string &&
+             data.instrumentSpec.size() >= 1 && data.instrumentSpec.size() <= 80 &&
+             isValidCalculationMode(data.calculationMode) &&
+             data.quoteCurrency is string &&
+             data.quoteCurrency.size() >= 1 && data.quoteCurrency.size() <= 12 &&
+             isValidOutcome(data.outcome) &&
+             data.durationMinutes is int &&
+             data.durationMinutes >= 0 && data.durationMinutes <= 5256000 &&
+             data.priceDifference is number &&
+             data.riskDistance is number && data.riskDistance > 0 &&
+             data.riskRewardRatio is number && data.riskRewardRatio >= 0 &&
+             data.grossProfitLoss is number &&
+             data.monetaryPnlAvailable is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/trades/{tradeId} {
+      // Single-document read enforces path variable hardening
+      allow get: if isOwner(userId) && isValidId(tradeId);
+
+      // User-scoped subcollection list enforces path wildcard ownership
+      allow list: if isOwner(userId);
+
+      // CREATE: strict schema keyset, identity integrity, server timestamps
+      allow create: if isOwner(userId) &&
+                       isValidId(tradeId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'tradeDateEpochMs',
+                         'assetSymbol',
+                         'assetCategory',
+                         'direction',
+                         'entryPrice',
+                         'exitPrice',
+                         'stopLoss',
+                         'positionSize',
+                         'contractMultiplier',
+                         'instrumentSpec',
+                         'calculationMode',
+                         'quoteCurrency',
+                         'outcome',
+                         'durationMinutes',
+                         'priceDifference',
+                         'riskDistance',
+                         'riskRewardRatio',
+                         'grossProfitLoss',
+                         'monetaryPnlAvailable',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'tradeDateEpochMs',
+                         'assetSymbol',
+                         'assetCategory',
+                         'direction',
+                         'entryPrice',
+                         'exitPrice',
+                         'stopLoss',
+                         'takeProfit',
+                         'positionSize',
+                         'contractMultiplier',
+                         'instrumentSpec',
+                         'calculationMode',
+                         'quoteCurrency',
+                         'outcome',
+                         'durationMinutes',
+                         'priceDifference',
+                         'riskDistance',
+                         'riskRewardRatio',
+                         'grossProfitLoss',
+                         'monetaryPnlAvailable',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidTrade(incoming(), userId);
+
+      // UPDATE: validation helper first, immutable userId & createdAt, explicit affectedKeys allowlist
+      allow update: if isOwner(userId) &&
+                       isValidId(tradeId) &&
+                       isValidTrade(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'tradeDateEpochMs',
+                         'assetSymbol',
+                         'assetCategory',
+                         'direction',
+                         'entryPrice',
+                         'exitPrice',
+                         'stopLoss',
+                         'takeProfit',
+                         'positionSize',
+                         'contractMultiplier',
+                         'instrumentSpec',
+                         'calculationMode',
+                         'quoteCurrency',
+                         'outcome',
+                         'durationMinutes',
+                         'priceDifference',
+                         'riskDistance',
+                         'riskRewardRatio',
+                         'grossProfitLoss',
+                         'monetaryPnlAvailable',
+                         'updatedAt'
+                       ]);
+
+      // DELETE: owner + valid document ID
+      allow delete: if isOwner(userId) && isValidId(tradeId);
+    }
+  }
+}

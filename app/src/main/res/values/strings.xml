@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Gold Edge</string>
+    <string name="brand_title">GOLD EDGE</string>
+    <string name="brand_subtitle">PRO TRADING JOURNAL</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_add_trade">Add Trade</string>
+    <string name="nav_history">History</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_reports">Reports</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="auth_tagline">Institutional-grade multi-asset trading journal for Gold, Silver, Forex, Indices, and Crypto.</string>
+    <string name="cd_brand_logo">Gold Edge Bull and Bear Logo</string>
+    <string name="cd_terminal_hero">Gold Edge Trading Terminal Background</string>
+    <string name="cd_sign_out">Sign out of account</string>
+    <string name="cd_edit_trade">Edit trade</string>
+    <string name="cd_delete_trade">Delete trade</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_calendar">Select date</string>
+    <string name="cd_search">Search trades</string>
+    <string name="cd_clear">Clear input</string>
+    <string name="cd_backup">Backup and restore database</string>
+    <string name="error_invalid_sl_buy">For a BUY trade, Stop-Loss must be strictly below Entry Price.</string>
+    <string name="error_invalid_sl_sell">For a SELL trade, Stop-Loss must be strictly above Entry Price.</string>
+    <string name="error_zero_risk">Risk distance cannot be zero. Check Entry and Stop-Loss prices.</string>
+    <string name="error_positive_prices">Entry, Exit, Stop-Loss, and Position Size must be greater than zero.</string>
+    <string name="warning_outcome_mismatch">Selected outcome does not match the calculated price movement.</string>
+</resources>

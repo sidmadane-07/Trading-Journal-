@@ -1,0 +1,6 @@
+{
+  "name": "Gold Edge",
+  "description": "Multi-asset trading journal for Forex, Commodities, Indices, and Crypto with automatic risk-reward calculations, performance analytics, and monthly PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

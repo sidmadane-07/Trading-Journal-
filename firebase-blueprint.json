@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "Trade": {
+      "title": "Trade",
+      "description": "A multi-asset trading journal record belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the trade owner."
+        },
+        "tradeDateEpochMs": {
+          "type": "integer",
+          "description": "Trade execution date in epoch milliseconds."
+        },
+        "assetSymbol": {
+          "type": "string",
+          "description": "Uppercase instrument symbol (e.g., XAUUSD, EURUSD, BTCUSD)."
+        },
+        "assetCategory": {
+          "type": "string",
+          "enum": ["COMMODITIES", "FOREX", "INDICES", "CRYPTO", "CUSTOM"],
+          "description": "Asset class category."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["BUY", "SELL"],
+          "description": "Trade direction."
+        },
+        "entryPrice": {
+          "type": "number",
+          "description": "Positive entry execution price."
+        },
+        "exitPrice": {
+          "type": "number",
+          "description": "Positive exit execution price."
+        },
+        "stopLoss": {
+          "type": "number",
+          "description": "Positive stop-loss price."
+        },
+        "takeProfit": {
+          "type": "number",
+          "description": "Optional positive take-profit price."
+        },
+        "positionSize": {
+          "type": "number",
+          "description": "Position or lot size (> 0)."
+        },
+        "contractMultiplier": {
+          "type": "number",
+          "description": "Contract multiplier or units per lot (>= 0)."
+        },
+        "instrumentSpec": {
+          "type": "string",
+          "description": "Human-readable contract specification label."
+        },
+        "calculationMode": {
+          "type": "string",
+          "enum": ["DIRECT_USD", "INDIRECT_USD", "QUOTE_CURRENCY", "CUSTOM_MULTIPLIER", "PRICE_MOVEMENT_ONLY"],
+          "description": "Formula mode used to compute monetary P/L."
+        },
+        "quoteCurrency": {
+          "type": "string",
+          "description": "Quote currency code for monetary P/L (e.g., USD, JPY, PTS)."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["PROFIT", "LOSS", "BREAKEVEN"],
+          "description": "Confirmed trade outcome."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Total trade duration in minutes (>= 0)."
+        },
+        "priceDifference": {
+          "type": "number",
+          "description": "Directional price difference."
+        },
+        "riskDistance": {
+          "type": "number",
+          "description": "Positive distance between entry and stop-loss."
+        },
+        "riskRewardRatio": {
+          "type": "number",
+          "description": "Absolute price difference divided by risk distance."
+        },
+        "grossProfitLoss": {
+          "type": "number",
+          "description": "Calculated gross profit or loss without commissions or swaps."
+        },
+        "monetaryPnlAvailable": {
+          "type": "boolean",
+          "description": "True when grossProfitLoss represents a valid monetary calculation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "userId",
+        "tradeDateEpochMs",
+        "assetSymbol",
+        "assetCategory",
+        "direction",
+        "entryPrice",
+        "exitPrice",
+        "stopLoss",
+        "positionSize",
+        "contractMultiplier",
+        "instrumentSpec",
+        "calculationMode",
+        "quoteCurrency",
+        "outcome",
+        "durationMinutes",
+        "priceDifference",
+        "riskDistance",
+        "riskRewardRatio",
+        "grossProfitLoss",
+        "monetaryPnlAvailable",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/Trade" },
+      "description": "Per-user trading journal entries isolated by authenticated Firebase UID."
+    }
+  }
+}
